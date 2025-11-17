@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DOM Lab — Esercizio 1: Selettori & Stili</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#121833; --ink:#e6ecff; --muted:#9fb0ff;
+      --accent:#6aa7ff; --ok:#2ecc71; --err:#ff6464; --border:#26305b;
+      --code-bg:#0e1430; --code-ghost:#0a0f24; --btn:#1b2560; --btn-hover:#21307a;
+    }
+    *{box-sizing:border-box}
+    body{ margin:0; background:linear-gradient(180deg,var(--bg),#0a0f24 40%,var(--bg));
+      color:var(--ink); font:16px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu}
+    header{ position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.2) blur(6px);
+      background:linear-gradient(90deg,#0b1020cc,#0e1430cc); border-bottom:1px solid var(--border)}
+    header .wrap{max-width:1200px;margin:auto;padding:16px 20px;display:flex;align-items:center;gap:14px}
+    h1{font-weight:700;font-size:20px;margin:0}
+    main{max-width:1200px;margin:24px auto;padding:0 20px 80px}
+    .card{ background:linear-gradient(180deg,var(--panel),#0f1737);
+      border:1px solid var(--border); border-radius:16px; padding:20px; margin:18px 0;
+      box-shadow:0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04)}
+    .theory h2{margin:0 0 8px;font-size:20px}
+    .theory .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .theory code{background:#0b1130;border:1px solid var(--border);padding:2px 6px;border-radius:6px}
+    .theory pre{margin:8px 0 0;padding:12px;border-radius:12px;background:#0b1130;border:1px solid var(--border);overflow:auto}
+    .links a{color:var(--accent);text-decoration:none;border-bottom:1px dashed transparent}
+    .links a:hover{border-bottom-color:var(--accent)}
+    .widget{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+    @media (max-width:900px){ .widget{grid-template-columns:1fr} }
+
+    /* Editor */
+    .editor-wrap{ position:relative;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--code-bg)}
+    .editor-ghost{ pointer-events:none;position:absolute;inset:0;margin:0;padding:16px 16px 48px 16px;
+      white-space:pre;overflow:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;color:var(--ink)}
+    .editor{ position:relative;resize:vertical;width:100%;min-height:320px;max-height:60vh;
+      background:transparent; color:transparent; caret-color:#fff; border:0; outline:0; padding:16px 16px 48px 16px;
+      font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace; overflow:auto }
+    /* Placeholder sovrapposto */
+    .placeholder{ position:absolute;left:16px;top:14px;right:16px;pointer-events:none;
+      color:#9fb0ff; opacity:.7; font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace }
+    .placeholder.hidden{display:none}
+
+    .toolbar{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:10px;background:var(--code-ghost);border-top:1px solid var(--border)}
+    button{background:var(--btn); color:#fff; border:1px solid #2a3a8a; padding:10px 14px;border-radius:10px; cursor:pointer; font-weight:600; transition:.2s; letter-spacing:.2px}
+    button:hover{background:var(--btn-hover)}
+    .badge{padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .ok{background:rgba(46,204,113,.18);color:#a5f6c4;border:1px solid rgba(46,204,113,.35)}
+    .err{background:rgba(255,100,100,.15);color:#ffb0b0;border:1px solid rgba(255,100,100,.35)}
+    .muted{color:var(--muted)}
+
+    /* Token colors */
+    .tok-key{color:#93c5ff}
+    .tok-str{color:#ffd479}
+    .tok-num{color:#f8b4ff}
+    .tok-com{color:#8aa2d8}
+    .tok-dom{color:#6ee7b7}
+
+    /* Anteprima */
+    .preview{ border:1px solid var(--border); border-radius:14px; overflow:hidden; background:#0b1130; display:flex; flex-direction:column }
+    .preview header{position:unset;background:linear-gradient(90deg,#0f1737,#0c1230)}
+    .preview h3{font-size:16px;margin:0}
+    .frame{border:0; width:100%; height:460px; background:#fff}
+    .legend{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>DOM Lab — Esercizio 1</h1>
+      <span class="legend">Selettori per <code>#id</code> e <code>.class</code>, loop, stili inline</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- TEORIA -->
+    <section class="card theory" aria-labelledby="t1">
+      <h2 id="t1">⚡ Teoria lampo</h2>
+      
+      <div style="margin-bottom: 24px;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">📍 Selettori DOM</h3>
+        <ul style="margin: 8px 0; padding-left: 20px; line-height: 1.8;">
+          <li><code>document.getElementById('idElemento')</code> — seleziona un elemento tramite il suo attributo <code>id</code>. 
+            <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById">MDN</a></li>
+          <li><code>document.querySelectorAll('.classe')</code> — seleziona tutti gli elementi con una certa classe, restituisce una NodeList iterabile. 
+            <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/API/Document/querySelectorAll">MDN</a></li>
+          <li><code>element.classList</code> — gestisce le classi CSS di un elemento. 
+            <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/API/Element/classList">MDN</a></li>
+        </ul>
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🎨 Stili inline</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Puoi modificare gli stili CSS direttamente tramite JavaScript usando la proprietà <code>style</code>:
+        </p>
+        <pre style="margin: 12px 0;"><code>element.style.proprieta = 'valore';</code></pre>
+        <p style="margin: 8px 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/API/HTMLElement/style">MDN: HTMLElement.style</a>
+        </p>
+      </div>
+
+      <div style="margin-bottom: 0;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🔄 Loop in JavaScript</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          I cicli permettono di iterare su elementi o eseguire operazioni ripetute:
+        </p>
+        
+        <div style="margin-top: 16px;">
+          <strong style="color: var(--muted);">Loop classico con indice:</strong>
+          <pre style="margin: 8px 0;"><code>for (let i = 0; i &lt; 10; i++) {
+  // il codice qui viene eseguito 10 volte
+  // i vale 0, 1, 2, ... 9
+}</code></pre>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <strong style="color: var(--muted);">Loop for...of per iterare su una collezione:</strong>
+          <pre style="margin: 8px 0;"><code>const elementi = document.querySelectorAll('.classe');
+for (const elemento of elementi) {
+  // lavora con ogni elemento uno alla volta
+}</code></pre>
+        </div>
+
+        <p style="margin: 12px 0 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for">MDN: for</a> · 
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of">MDN: for…of</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ESERCIZIO 1 -->
+    <section class="card">
+      <h2 style="margin:0 0 8px">Esercizio 1 · Selettori & Stili</h2>
+      <p class="muted" style="margin-top:0">Obiettivi:
+        <strong>(A)</strong> selezionare <code>#PRIMO</code> e colorarlo di rosa,
+        <strong>(B)</strong> selezionare tutti <code>.QUADRATINO</code> e creare una scacchiera 8×8 alternando bianco/nero.</p>
+
+      <div class="widget" id="ex1">
+        <!-- EDITOR -->
+        <div class="editor-wrap">
+          <div id="ph-1" class="placeholder">Scrivi qui il tuo codice… (poi premi ▶︎ Play)</div>
+          <pre class="editor-ghost" id="hl-1" aria-hidden="true"></pre>
+          <textarea id="code-1" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+          <div class="toolbar">
+            <div id="status-1" class="badge muted">In attesa di esecuzione…</div>
+            <button id="run-1" title="Esegui (Play)">▶︎ Play</button>
+            <button id="reset-1" title="Ripristina">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- ANTEPRIMA / FIXTURE -->
+        <div class="preview">
+          <header class="wrap" style="padding:12px 14px;border-bottom:1px solid var(--border)">
+            <h3>Anteprima in sandbox</h3>
+          </header>
+          <iframe id="frame-1" class="frame" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // --------------------------
+    // Evidenziatore "safe" (single-pass): tokenizza il testo GREZZO e genera HTML una sola volta
+    // --------------------------
+    const KEYWORDS = new Set('const let var function if else for while return class new try catch finally throw switch case break continue of in'.split(' '));
+    const DOMAPI   = new Set('document querySelector querySelectorAll getElementById classList style backgroundColor'.split(' '));
+    const TOK_RE = /\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b/g;
+
+    const $code = document.getElementById('code-1');
+    const $hl   = document.getElementById('hl-1');
+    const $ph   = document.getElementById('ph-1');
+
+    function escHTML(s){return s.replace(/[&<>]/g,m=>({ "&":"&amp;","<":"&lt;",">":"&gt;"}[m]))}
+    function classify(tok){
+      if (tok.startsWith('/*') || tok.startsWith('//')) return 'tok-com';
+      const ch = tok[0];
+      if (ch === '"' || ch === "'" || ch === '`') return 'tok-str';
+      if (/^\d/.test(tok)) return 'tok-num';
+      if (KEYWORDS.has(tok)) return 'tok-key';
+      if (DOMAPI.has(tok)) return 'tok-dom';
+      return null;
+    }
+    function highlightRaw(src){
+      let out = '', last = 0;
+      for (const m of src.matchAll(TOK_RE)){
+        const i = m.index, tok = m[0];
+        out += escHTML(src.slice(last, i));
+        const cls = classify(tok);
+        out += cls ? ('<span class="'+cls+'">'+escHTML(tok)+'</span>') : escHTML(tok);
+        last = i + tok.length;
+      }
+      out += escHTML(src.slice(last));
+      return out;
+    }
+    function syncHighlight(){
+      const v = $code.value;
+      $hl.innerHTML = v ? highlightRaw(v) : '';
+      $ph.classList.toggle('hidden', v.length > 0);
+      // mantieni lo scroll sincronizzato
+      $hl.scrollTop = $code.scrollTop; $hl.scrollLeft = $code.scrollLeft;
+    }
+    $code.addEventListener('input', syncHighlight);
+    $code.addEventListener('scroll', () => { $hl.scrollTop = $code.scrollTop; $hl.scrollLeft = $code.scrollLeft; });
+    syncHighlight(); // parte vuoto con placeholder
+
+    // --------------------------
+    // Iframe fixture + runner
+    // --------------------------
+    const $frame  = document.getElementById('frame-1');
+    const $status = document.getElementById('status-1');
+
+    const fixtureHTML = `<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fixture — Esercizio 1</title>
+<style>
+  :root{ --ink:#1b2540; --muted:#51607d; --accent:#0a84ff; --box:#f4f6ff; --line:#e3e8ff; }
+  body{ margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto; color:var(--ink); background:#ffffff }
+  .wrap{ max-width:800px; margin:20px auto; padding:0 16px }
+  .stack{ display:grid; gap:12px }
+  .box{ border:2px solid var(--line); border-radius:14px; padding:16px; background:var(--box);
+        box-shadow:0 1px 0 #fff inset, 0 2px 12px rgba(10,20,60,.05) }
+  h4{margin:0 0 6px;font-size:16px}
+  .grid{ display:grid; grid-template-columns:repeat(8,1fr); gap:6px; }
+  .QUADRATINO{ width:100%; aspect-ratio:1; border-radius:6px; background:#f2f4ff; border:1px solid #dfe4ff }
+  .tip{ color:var(--muted); font-size:13px }
+  .note{ padding:10px 12px; border:1px dashed #d2d9ff; border-radius:10px; background:#f9fbff; color:#3c4a6b; font-size:13px}
+</style>
+<div class="wrap">
+  <div class="stack">
+    <div id="PRIMO" class="box">
+      <h4>Il mio ID è <code>PRIMO</code> e voglio uno <strong>sfondo rosa</strong> 🌸</h4>
+      <p class="tip">Selezionami con <code>document.getElementById('PRIMO')</code> e imposta <code>style.backgroundColor</code>.</p>
+    </div>
+
+    <div class="box">
+      <h4>Scacchiera 8×8 di <code>.QUADRATINO</code></h4>
+      <p class="tip">Crea una scacchiera alternando bianco e nero. Seleziona ogni riquadro usando la classe <code>QUADRATINO</code>.</p>
+      <div id="board" class="grid">
+        ${Array.from({length:64}).map(()=>'<div class="QUADRATINO" aria-label="riquadro"></div>').join('')}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  addEventListener('message', (e) => {
+    const send = (data) => parent.postMessage(data, '*');
+    try{
+      const { code, tests } = e.data || {};
+      new Function(code)(); // esegui codice studente nella sandbox
+      const results = [];
+      const assert = (cond, msg) => { if(!cond){ results.push(String(msg||'Test fallito')); throw new Error(String(msg||'Test fallito')); } };
+      new Function('assert', tests)(assert); // esegui test prof
+      send({ ok:true, details: [] });
+    }catch(err){
+      send({ ok:false, details:[ String(err && err.message ? err.message : err) ] });
+    }
+  });
+<\/script>
+</html>`;
+
+    function loadFixture(){ $frame.srcdoc = fixtureHTML; }
+    loadFixture();
+
+    // -------------- TESTS --------------
+    const tests = `
+      // Test A: #PRIMO sfondo rosa (accettiamo alcune varianti comuni)
+      const target = document.getElementById('PRIMO');
+      const rgb = getComputedStyle(target).backgroundColor.replace(/\\s+/g,'');
+      const pinks = new Set(['rgb(255,192,203)','rgb(255,182,193)','rgb(255,105,180)','rgb(255,20,147)','rgb(255,192,203)']);
+      // accettiamo anche il keyword CSS "pink" (che il browser computa come rgb(255,192,203))
+      const okA = pinks.has(rgb);
+      assert(okA, 'Il box #PRIMO non ha uno sfondo rosa (usa "pink" o una variante di rosa).');
+
+      // Test B: scacchiera 8x8 alternata con .QUADRATINO
+      const qs = document.querySelectorAll('.QUADRATINO');
+      assert(qs.length === 64, 'Devono esserci 64 elementi con classe .QUADRATINO.');
+      const c0 = getComputedStyle(qs[0]).backgroundColor.replace(/\\s+/g,'');
+      const black='rgb(0,0,0)', white='rgb(255,255,255)';
+      assert(c0===black || c0===white, 'Imposta sfondi bianco/nero sulla scacchiera.');
+
+      for (let i=0;i<64;i++){
+        const r = Math.floor(i/8), c = i%8;
+        const expected = ((r+c)%2===0) ? c0 : (c0===black?white:black);
+        const got = getComputedStyle(qs[i]).backgroundColor.replace(/\\s+/g,'');
+        assert(got===expected, 'La scacchiera non alterna correttamente i colori (errore a riga '+(r+1)+', colonna '+(c+1)+').');
+      }
+    `;
+
+    // -------------- RUN / RESET --------------
+    document.getElementById('run-1').addEventListener('click', () => {
+      $status.className = 'badge muted'; $status.textContent = 'Esecuzione…';
+      $frame.contentWindow.postMessage({ code: $code.value, tests }, '*');
+    });
+    document.getElementById('reset-1').addEventListener('click', () => {
+      $code.value = ''; syncHighlight();
+      loadFixture();
+      $status.className = 'badge muted'; $status.textContent = 'Ripristinato. Premi Play per rieseguire.';
+    });
+
+    // -------------- ESITO --------------
+    addEventListener('message', (e) => {
+      if (e.source !== $frame.contentWindow) return;
+      if (e.data && e.data.ok){
+        $status.className = 'badge ok';
+        $status.textContent = '✅ Esercizio superato!';
+      } else {
+        $status.className = 'badge err';
+        const msg = (e.data && e.data.details && e.data.details[0]) || 'Qualcosa non va…';
+        $status.textContent = '❌ ' + msg;
+      }
+    });
+  </script>
+</body>
+</html>
