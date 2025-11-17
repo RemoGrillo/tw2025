@@ -376,7 +376,29 @@ for (const id in dati) {
     <!-- ESERCIZIO 3 -->
     <section class="card" style="margin-top: 40px;">
       <h2 style="margin:0 0 8px">Esercizio 3 · Posizionamento Pezzi Scacchi ♟️</h2>
-      <p class="muted" style="margin-top:0">Obiettivo: posizionare i pezzi degli scacchi sulla scacchiera usando un dizionario che mappa coordinate a URL delle immagini. Ogni cella ha un attributo <code>data-square</code> con la sua coordinata algebrica.</p>
+      <p class="muted" style="margin-top:0">
+        <strong>Obiettivo:</strong> Creare un dizionario che mappa le coordinate della scacchiera agli URL delle immagini dei pezzi, poi posizionare i pezzi sulla scacchiera. 
+        Ogni cella ha un attributo <code>data-square</code> con la sua coordinata algebrica (es. "a1", "e4").
+      </p>
+      
+      <div style="background: rgba(106, 167, 255, 0.1); border: 1px solid rgba(106, 167, 255, 0.3); border-radius: 8px; padding: 12px; margin: 12px 0;">
+        <p style="margin: 0 0 8px; font-weight: 600; color: var(--accent);">📦 URL delle immagini dei pezzi:</p>
+        <p style="margin: 4px 0; font-size: 14px; line-height: 1.6;">
+          <strong>Pattern nomenclatura:</strong> <code>[colore][tipo].png</code><br>
+          Colori: <code>w</code> = bianco, <code>b</code> = nero<br>
+          Tipi: <code>p</code> = pedone, <code>r</code> = torre, <code>n</code> = cavallo, <code>b</code> = alfiere, <code>q</code> = regina, <code>k</code> = re
+        </p>
+        <p style="margin: 8px 0 4px; font-size: 13px; color: var(--muted);">Esempi di URL:</p>
+        <ul style="margin: 4px 0; padding-left: 20px; font-size: 13px; line-height: 1.8;">
+          <li>Torre bianca: <code style="font-size: 11px;">https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wr.png?raw=true</code></li>
+          <li>Cavallo bianco: <code style="font-size: 11px;">https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wn.png?raw=true</code></li>
+          <li>Alfiere nero: <code style="font-size: 11px;">https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bb.png?raw=true</code></li>
+          <li>Re nero: <code style="font-size: 11px;">https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bk.png?raw=true</code></li>
+        </ul>
+        <p style="margin: 8px 0 0; font-size: 13px; font-style: italic; color: var(--muted);">
+          💡 Dovrai creare un dizionario con tutte le 32 posizioni iniziali (torri, cavalli, alfieri, regine, re e pedoni per entrambi i colori).
+        </p>
+      </div>
 
       <div class="widget" id="ex3">
         <!-- EDITOR -->
@@ -695,7 +717,7 @@ for (const id in dati) {
     const $frame3  = document.getElementById('frame-3');
     const $status3 = document.getElementById('status-3');
 
-    // Dizionario completo dei pezzi
+    // Dizionario di riferimento per i test (solo per validazione)
     const PIECES_DICT = {
       'a1': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wr.png?raw=true',
       'b1': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wn.png?raw=true',
@@ -731,8 +753,6 @@ for (const id in dati) {
       'h8': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/br.png?raw=true'
     };
 
-    const dictString = JSON.stringify(PIECES_DICT, null, 2);
-
     const fixtureHTML3 = '<!doctype html>' +
 '<html lang="it">' +
 '<meta charset="utf-8">' +
@@ -753,7 +773,7 @@ for (const id in dati) {
 '<div class="wrap">' +
 '  <div class="box">' +
 '    <h4>Scacchiera con pezzi ♟️</h4>' +
-'    <p class="tip">Usa il dizionario fornito per posizionare i pezzi sulla scacchiera. Ogni cella ha <code>data-square="coordinate"</code>.</p>' +
+'    <p class="tip">Crea un dizionario che mappi le coordinate agli URL dei pezzi, poi posiziona i pezzi. Ogni cella ha <code>data-square="coordinate"</code>.</p>' +
 '    <div id="chessboard" class="chessboard">' +
       Array.from({length:64}).map((_, i) => {
         const r = Math.floor(i/8);
@@ -768,7 +788,6 @@ for (const id in dati) {
 '  </div>' +
 '</div>' +
 '<script>' +
-'  const pezzi = ' + dictString + ';' +
 '  addEventListener("message", (e) => {' +
 '    const send = (data) => parent.postMessage(data, "*");' +
 '    try{' +
@@ -790,12 +809,15 @@ for (const id in dati) {
 
     // -------------- TESTS per Esercizio 3 --------------
     const tests3 = `
+      // Dizionario di riferimento (stesso del docente)
+      const pezziRef = ${JSON.stringify(PIECES_DICT)};
+      
       // Verifica che ci siano 32 immagini (i pezzi degli scacchi)
       const immagini = document.querySelectorAll('.square img');
       assert(immagini.length === 32, 'Devono esserci esattamente 32 immagini (i pezzi degli scacchi). Trovate: ' + immagini.length);
       
       // Verifica che ogni pezzo sia nella cella corretta
-      for (const [square, url] of Object.entries(pezzi)) {
+      for (const [square, url] of Object.entries(pezziRef)) {
         const cella = document.querySelector('[data-square="' + square + '"]');
         assert(cella, 'La cella con coordinata ' + square + ' non esiste.');
         
