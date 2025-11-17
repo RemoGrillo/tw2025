@@ -179,8 +179,69 @@ element.textContent = `${lettera}${numero}`;  // "a8"</code></pre>
       </div>
     </section>
 
+    <!-- TEORIA PER ESERCIZIO 2 -->
+    <section class="card theory" style="margin-top: 60px;" aria-labelledby="t2">
+      <h2 id="t2">💡 Teoria per Esercizio 2</h2>
+      
+      <div style="margin-bottom: 24px;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🔢 Array in JavaScript</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Gli array sono collezioni ordinate di valori. Ogni elemento ha un indice numerico che parte da 0:
+        </p>
+        <pre style="margin: 12px 0;"><code>const lettere = ['a', 'b', 'c', 'd'];
+console.log(lettere[0]);  // 'a'
+console.log(lettere[1]);  // 'b'
+console.log(lettere[3]);  // 'd'</code></pre>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Puoi anche creare array di numeri o combinazioni:
+        </p>
+        <pre style="margin: 12px 0;"><code>const numeri = [1, 2, 3, 4, 5];
+const misto = ['primo', 2, 'terzo'];</code></pre>
+        <p style="margin: 8px 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array">MDN: Array</a>
+        </p>
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🔄 Combinare Loop e Array</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Puoi usare l'indice di un loop per accedere sia agli elementi del DOM che ai valori di un array:
+        </p>
+        <pre style="margin: 12px 0;"><code>const elementi = document.querySelectorAll('.elemento');
+const valori = ['primo', 'secondo', 'terzo'];
+
+for (let i = 0; i &lt; elementi.length; i++) {
+  elementi[i].textContent = valori[i];
+}</code></pre>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          In questo modo, il primo elemento riceve il primo valore, il secondo elemento il secondo valore, e così via.
+        </p>
+      </div>
+
+      <div style="margin-bottom: 0;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🎯 Esempio Pratico</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Ecco un esempio completo che dimostra il pattern di base:
+        </p>
+        <pre style="margin: 12px 0;"><code>// Dati da visualizzare
+const colori = ['rosso', 'blu', 'verde', 'giallo'];
+
+// Selezionare tutti gli elementi
+const boxes = document.querySelectorAll('.box');
+
+// Applicare i dati a ogni elemento
+for (let i = 0; i &lt; boxes.length; i++) {
+  boxes[i].textContent = colori[i];
+  boxes[i].style.color = colori[i];
+}</code></pre>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          <strong>💭 Riflessione:</strong> Come puoi adattare questo pattern per creare coordinate che combinano lettere e numeri?
+        </p>
+      </div>
+    </section>
+
     <!-- ESERCIZIO 2 -->
-    <section class="card" style="margin-top: 60px;">
+    <section class="card" style="margin-top: 40px;">
       <h2 style="margin:0 0 8px">Esercizio 2 · Notazione Algebrica Scacchiera ♟️</h2>
       <p class="muted" style="margin-top:0">Obiettivo: aggiungere le coordinate scacchistiche (notazione algebrica) a ogni cella della scacchiera 8×8. Ogni cella deve contenere la sua coordinata (es. <code>a8</code>, <code>b7</code>, <code>h1</code>).</p>
 
