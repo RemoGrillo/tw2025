@@ -101,7 +101,7 @@
         </p>
       </div>
 
-      <div style="margin-bottom: 0;">
+      <div style="margin-bottom: 24px;">
         <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🔄 Loop in JavaScript</h3>
         <p style="margin: 8px 0; line-height: 1.8;">
           I cicli permettono di iterare su elementi o eseguire operazioni ripetute:
@@ -126,6 +126,25 @@ for (const elemento of elementi) {
         <p style="margin: 12px 0 0; color: var(--muted); font-size: 14px;">
           <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for">MDN: for</a> · 
           <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of">MDN: for…of</a>
+        </p>
+      </div>
+
+      <div style="margin-bottom: 0;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">📝 Manipolazione del testo</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Puoi modificare il contenuto testuale di un elemento usando la proprietà <code>textContent</code>:
+        </p>
+        <pre style="margin: 12px 0;"><code>element.textContent = 'Nuovo testo';</code></pre>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Per costruire stringhe dinamiche puoi concatenare valori o usare template literals:
+        </p>
+        <pre style="margin: 12px 0;"><code>const lettera = 'a';
+const numero = 8;
+element.textContent = lettera + numero;  // "a8"
+// oppure con template literals:
+element.textContent = `${lettera}${numero}`;  // "a8"</code></pre>
+        <p style="margin: 8px 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/API/Node/textContent">MDN: textContent</a>
         </p>
       </div>
     </section>
@@ -159,6 +178,34 @@ for (const elemento of elementi) {
         </div>
       </div>
     </section>
+
+    <!-- ESERCIZIO 2 -->
+    <section class="card" style="margin-top: 60px;">
+      <h2 style="margin:0 0 8px">Esercizio 2 · Notazione Algebrica Scacchiera ♟️</h2>
+      <p class="muted" style="margin-top:0">Obiettivo: aggiungere le coordinate scacchistiche (notazione algebrica) a ogni cella della scacchiera 8×8. Ogni cella deve contenere la sua coordinata (es. <code>a8</code>, <code>b7</code>, <code>h1</code>).</p>
+
+      <div class="widget" id="ex2">
+        <!-- EDITOR -->
+        <div class="editor-wrap">
+          <div id="ph-2" class="placeholder">Scrivi qui il tuo codice… (poi premi ▶︎ Play)</div>
+          <pre class="editor-ghost" id="hl-2" aria-hidden="true"></pre>
+          <textarea id="code-2" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+          <div class="toolbar">
+            <div id="status-2" class="badge muted">In attesa di esecuzione…</div>
+            <button id="run-2" title="Esegui (Play)">▶︎ Play</button>
+            <button id="reset-2" title="Ripristina">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- ANTEPRIMA / FIXTURE -->
+        <div class="preview">
+          <header class="wrap" style="padding:12px 14px;border-bottom:1px solid var(--border)">
+            <h3>Anteprima in sandbox</h3>
+          </header>
+          <iframe id="frame-2" class="frame" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -166,7 +213,7 @@ for (const elemento of elementi) {
     // Evidenziatore "safe" (single-pass): tokenizza il testo GREZZO e genera HTML una sola volta
     // --------------------------
     const KEYWORDS = new Set('const let var function if else for while return class new try catch finally throw switch case break continue of in'.split(' '));
-    const DOMAPI   = new Set('document querySelector querySelectorAll getElementById classList style backgroundColor'.split(' '));
+    const DOMAPI   = new Set('document querySelector querySelectorAll getElementById classList style backgroundColor textContent'.split(' '));
     const TOK_RE = /\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b/g;
 
     const $code = document.getElementById('code-1');
@@ -313,6 +360,121 @@ for (const elemento of elementi) {
         $status.className = 'badge err';
         const msg = (e.data && e.data.details && e.data.details[0]) || 'Qualcosa non va…';
         $status.textContent = '❌ ' + msg;
+      }
+    });
+
+    // ========================================
+    // ESERCIZIO 2
+    // ========================================
+    const $code2 = document.getElementById('code-2');
+    const $hl2   = document.getElementById('hl-2');
+    const $ph2   = document.getElementById('ph-2');
+
+    function syncHighlight2(){
+      const v = $code2.value;
+      $hl2.innerHTML = v ? highlightRaw(v) : '';
+      $ph2.classList.toggle('hidden', v.length > 0);
+      $hl2.scrollTop = $code2.scrollTop; $hl2.scrollLeft = $code2.scrollLeft;
+    }
+    $code2.addEventListener('input', syncHighlight2);
+    $code2.addEventListener('scroll', () => { $hl2.scrollTop = $code2.scrollTop; $hl2.scrollLeft = $code2.scrollLeft; });
+    syncHighlight2();
+
+    // --------------------------
+    // Iframe fixture + runner per Esercizio 2
+    // --------------------------
+    const $frame2  = document.getElementById('frame-2');
+    const $status2 = document.getElementById('status-2');
+
+    const fixtureHTML2 = '<!doctype html>' +
+'<html lang="it">' +
+'<meta charset="utf-8">' +
+'<meta name="viewport" content="width=device-width,initial-scale=1">' +
+'<title>Fixture — Esercizio 2</title>' +
+'<style>' +
+'  :root{ --ink:#1b2540; --muted:#51607d; --accent:#0a84ff; --box:#f4f6ff; --line:#e3e8ff; }' +
+'  body{ margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto; color:var(--ink); background:#ffffff }' +
+'  .wrap{ max-width:800px; margin:20px auto; padding:0 16px }' +
+'  .box{ border:2px solid var(--line); border-radius:14px; padding:16px; background:var(--box);' +
+'        box-shadow:0 1px 0 #fff inset, 0 2px 12px rgba(10,20,60,.05) }' +
+'  h4{margin:0 0 10px;font-size:16px}' +
+'  .chessboard{ display:grid; grid-template-columns:repeat(8,1fr); gap:0; border:2px solid #8b7355; border-radius:8px; overflow:hidden; }' +
+'  .cella{ width:100%; aspect-ratio:1; display:flex; align-items:center; justify-content:center;' +
+'          font-size:14px; font-weight:600; font-family:ui-monospace,monospace; }' +
+'  .tip{ color:var(--muted); font-size:13px; margin-top:10px; }' +
+'</style>' +
+'<div class="wrap">' +
+'  <div class="box">' +
+'    <h4>Scacchiera con notazione algebrica ♟️</h4>' +
+'    <p class="tip">Aggiungi le coordinate scacchistiche a ogni cella. Colonne da <strong>a</strong> a <strong>h</strong>, righe da <strong>8</strong> a <strong>1</strong>.</p>' +
+'    <div id="chessboard" class="chessboard">' +
+      Array.from({length:64}).map((_, i) => {
+        const r = Math.floor(i/8);
+        const c = i % 8;
+        const isLight = (r + c) % 2 === 0;
+        return '<div class="cella CELLA" style="background:' + (isLight?'#f0d9b5':'#b58863') + ';color:#888"></div>';
+      }).join('') +
+'    </div>' +
+'  </div>' +
+'</div>' +
+'<script>' +
+'  addEventListener("message", (e) => {' +
+'    const send = (data) => parent.postMessage(data, "*");' +
+'    try{' +
+'      const { code, tests } = e.data || {};' +
+'      new Function(code)();' +
+'      const results = [];' +
+'      const assert = (cond, msg) => { if(!cond){ results.push(String(msg||"Test fallito")); throw new Error(String(msg||"Test fallito")); } };' +
+'      new Function("assert", tests)(assert);' +
+'      send({ ok:true, details: [] });' +
+'    }catch(err){' +
+'      send({ ok:false, details:[ String(err && err.message ? err.message : err) ] });' +
+'    }' +
+'  });' +
+'<\/script>' +
+'</html>';
+
+    function loadFixture2(){ $frame2.srcdoc = fixtureHTML2; }
+    loadFixture2();
+
+    // -------------- TESTS per Esercizio 2 --------------
+    const tests2 = `
+      const celle = document.querySelectorAll('.CELLA');
+      assert(celle.length === 64, 'Devono esserci 64 celle con classe CELLA.');
+      
+      const colonne = ['a','b','c','d','e','f','g','h'];
+      const righe = ['8','7','6','5','4','3','2','1'];
+      
+      for (let i=0; i<64; i++){
+        const r = Math.floor(i/8);
+        const c = i % 8;
+        const expectedText = colonne[c] + righe[r];
+        const actualText = celle[i].textContent.trim();
+        assert(actualText === expectedText, 'La cella ' + i + ' (riga ' + (r+1) + ', col ' + (c+1) + ') dovrebbe contenere "' + expectedText + '" ma contiene "' + actualText + '".');
+      }
+    `;
+
+    // -------------- RUN / RESET per Esercizio 2 --------------
+    document.getElementById('run-2').addEventListener('click', () => {
+      $status2.className = 'badge muted'; $status2.textContent = 'Esecuzione…';
+      $frame2.contentWindow.postMessage({ code: $code2.value, tests: tests2 }, '*');
+    });
+    document.getElementById('reset-2').addEventListener('click', () => {
+      $code2.value = ''; syncHighlight2();
+      loadFixture2();
+      $status2.className = 'badge muted'; $status2.textContent = 'Ripristinato. Premi Play per rieseguire.';
+    });
+
+    // -------------- ESITO per Esercizio 2 --------------
+    addEventListener('message', (e) => {
+      if (e.source !== $frame2.contentWindow) return;
+      if (e.data && e.data.ok){
+        $status2.className = 'badge ok';
+        $status2.textContent = '✅ Esercizio superato!';
+      } else {
+        $status2.className = 'badge err';
+        const msg = (e.data && e.data.details && e.data.details[0]) || 'Qualcosa non va…';
+        $status2.textContent = '❌ ' + msg;
       }
     });
   </script>
