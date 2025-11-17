@@ -267,6 +267,139 @@ for (let i = 0; i &lt; boxes.length; i++) {
         </div>
       </div>
     </section>
+
+    <!-- TEORIA PER ESERCIZIO 3 -->
+    <section class="card theory" style="margin-top: 60px;" aria-labelledby="t3">
+      <h2 id="t3">🎲 Teoria per Esercizio 3</h2>
+      
+      <div style="margin-bottom: 24px;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">📖 Oggetti (Dizionari) in JavaScript</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Gli oggetti sono collezioni di coppie chiave-valore. Ogni chiave è una stringa (o simbolo) associata a un valore:
+        </p>
+        <pre style="margin: 12px 0;"><code>const persona = {
+  nome: 'Mario',
+  eta: 30,
+  citta: 'Roma'
+};
+
+// Accedere ai valori
+console.log(persona.nome);      // 'Mario'
+console.log(persona['eta']);    // 30</code></pre>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Puoi usare qualsiasi stringa come chiave, anche coordinate come 'a1', 'b2':
+        </p>
+        <pre style="margin: 12px 0;"><code>const posizioni = {
+  'a1': 'torre',
+  'b1': 'cavallo',
+  'c1': 'alfiere'
+};</code></pre>
+        <p style="margin: 8px 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object">MDN: Object</a>
+        </p>
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🔄 Iterare sugli Oggetti</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Ci sono diversi modi per iterare sulle coppie chiave-valore di un oggetto:
+        </p>
+        
+        <div style="margin-top: 16px;">
+          <strong style="color: var(--muted);">Metodo 1: for...in</strong>
+          <pre style="margin: 8px 0;"><code>const dizionario = { 'a': 1, 'b': 2, 'c': 3 };
+
+for (const chiave in dizionario) {
+  const valore = dizionario[chiave];
+  console.log(chiave, valore);  // 'a' 1, 'b' 2, 'c' 3
+}</code></pre>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <strong style="color: var(--muted);">Metodo 2: Object.keys()</strong>
+          <pre style="margin: 8px 0;"><code>const chiavi = Object.keys(dizionario);
+for (let i = 0; i &lt; chiavi.length; i++) {
+  const chiave = chiavi[i];
+  const valore = dizionario[chiave];
+  console.log(chiave, valore);
+}</code></pre>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <strong style="color: var(--muted);">Metodo 3: Object.entries()</strong>
+          <pre style="margin: 8px 0;"><code>for (const [chiave, valore] of Object.entries(dizionario)) {
+  console.log(chiave, valore);
+}</code></pre>
+        </div>
+
+        <p style="margin: 12px 0 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...in">MDN: for...in</a>
+        </p>
+      </div>
+
+      <div style="margin-bottom: 0;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🏗️ Creare Elementi HTML Dinamicamente</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Puoi creare nuovi elementi HTML e aggiungerli al DOM usando JavaScript:
+        </p>
+        <pre style="margin: 12px 0;"><code>// Creare un nuovo elemento
+const img = document.createElement('img');
+
+// Impostare attributi
+img.src = 'https://esempio.com/immagine.png';
+img.alt = 'Descrizione immagine';
+img.style.width = '50px';
+
+// Selezionare il contenitore
+const container = document.querySelector('.contenitore');
+
+// Aggiungere l'elemento al contenitore
+container.appendChild(img);</code></pre>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          <strong>💭 Esempio completo:</strong> Come combinare dizionari e creazione di elementi per posizionare immagini in base a coordinate?
+        </p>
+        <pre style="margin: 12px 0;"><code>const dati = { 'box1': 'img1.png', 'box2': 'img2.png' };
+
+for (const id in dati) {
+  const elemento = document.getElementById(id);
+  const img = document.createElement('img');
+  img.src = dati[id];
+  elemento.appendChild(img);
+}</code></pre>
+        <p style="margin: 8px 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement">MDN: createElement</a> · 
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild">MDN: appendChild</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ESERCIZIO 3 -->
+    <section class="card" style="margin-top: 40px;">
+      <h2 style="margin:0 0 8px">Esercizio 3 · Posizionamento Pezzi Scacchi ♟️</h2>
+      <p class="muted" style="margin-top:0">Obiettivo: posizionare i pezzi degli scacchi sulla scacchiera usando un dizionario che mappa coordinate a URL delle immagini. Ogni cella ha un attributo <code>data-square</code> con la sua coordinata algebrica.</p>
+
+      <div class="widget" id="ex3">
+        <!-- EDITOR -->
+        <div class="editor-wrap">
+          <div id="ph-3" class="placeholder">Scrivi qui il tuo codice… (poi premi ▶︎ Play)</div>
+          <pre class="editor-ghost" id="hl-3" aria-hidden="true"></pre>
+          <textarea id="code-3" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+          <div class="toolbar">
+            <div id="status-3" class="badge muted">In attesa di esecuzione…</div>
+            <button id="run-3" title="Esegui (Play)">▶︎ Play</button>
+            <button id="reset-3" title="Ripristina">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- ANTEPRIMA / FIXTURE -->
+        <div class="preview">
+          <header class="wrap" style="padding:12px 14px;border-bottom:1px solid var(--border)">
+            <h3>Anteprima in sandbox</h3>
+          </header>
+          <iframe id="frame-3" class="frame" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -536,6 +669,163 @@ for (let i = 0; i &lt; boxes.length; i++) {
         $status2.className = 'badge err';
         const msg = (e.data && e.data.details && e.data.details[0]) || 'Qualcosa non va…';
         $status2.textContent = '❌ ' + msg;
+      }
+    });
+
+    // ========================================
+    // ESERCIZIO 3
+    // ========================================
+    const $code3 = document.getElementById('code-3');
+    const $hl3   = document.getElementById('hl-3');
+    const $ph3   = document.getElementById('ph-3');
+
+    function syncHighlight3(){
+      const v = $code3.value;
+      $hl3.innerHTML = v ? highlightRaw(v) : '';
+      $ph3.classList.toggle('hidden', v.length > 0);
+      $hl3.scrollTop = $code3.scrollTop; $hl3.scrollLeft = $code3.scrollLeft;
+    }
+    $code3.addEventListener('input', syncHighlight3);
+    $code3.addEventListener('scroll', () => { $hl3.scrollTop = $code3.scrollTop; $hl3.scrollLeft = $code3.scrollLeft; });
+    syncHighlight3();
+
+    // --------------------------
+    // Iframe fixture + runner per Esercizio 3
+    // --------------------------
+    const $frame3  = document.getElementById('frame-3');
+    const $status3 = document.getElementById('status-3');
+
+    // Dizionario completo dei pezzi
+    const PIECES_DICT = {
+      'a1': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wr.png?raw=true',
+      'b1': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wn.png?raw=true',
+      'c1': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wb.png?raw=true',
+      'd1': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wq.png?raw=true',
+      'e1': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wk.png?raw=true',
+      'f1': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wb.png?raw=true',
+      'g1': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wn.png?raw=true',
+      'h1': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wr.png?raw=true',
+      'a2': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wp.png?raw=true',
+      'b2': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wp.png?raw=true',
+      'c2': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wp.png?raw=true',
+      'd2': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wp.png?raw=true',
+      'e2': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wp.png?raw=true',
+      'f2': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wp.png?raw=true',
+      'g2': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wp.png?raw=true',
+      'h2': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wp.png?raw=true',
+      'a7': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bp.png?raw=true',
+      'b7': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bp.png?raw=true',
+      'c7': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bp.png?raw=true',
+      'd7': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bp.png?raw=true',
+      'e7': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bp.png?raw=true',
+      'f7': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bp.png?raw=true',
+      'g7': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bp.png?raw=true',
+      'h7': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bp.png?raw=true',
+      'a8': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/br.png?raw=true',
+      'b8': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bn.png?raw=true',
+      'c8': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bb.png?raw=true',
+      'd8': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bq.png?raw=true',
+      'e8': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bk.png?raw=true',
+      'f8': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bb.png?raw=true',
+      'g8': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bn.png?raw=true',
+      'h8': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/br.png?raw=true'
+    };
+
+    const dictString = JSON.stringify(PIECES_DICT, null, 2);
+
+    const fixtureHTML3 = '<!doctype html>' +
+'<html lang="it">' +
+'<meta charset="utf-8">' +
+'<meta name="viewport" content="width=device-width,initial-scale=1">' +
+'<title>Fixture — Esercizio 3</title>' +
+'<style>' +
+'  :root{ --ink:#1b2540; --muted:#51607d; --accent:#0a84ff; --box:#f4f6ff; --line:#e3e8ff; }' +
+'  body{ margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto; color:var(--ink); background:#ffffff }' +
+'  .wrap{ max-width:800px; margin:20px auto; padding:0 16px }' +
+'  .box{ border:2px solid var(--line); border-radius:14px; padding:16px; background:var(--box);' +
+'        box-shadow:0 1px 0 #fff inset, 0 2px 12px rgba(10,20,60,.05) }' +
+'  h4{margin:0 0 10px;font-size:16px}' +
+'  .chessboard{ display:grid; grid-template-columns:repeat(8,1fr); gap:0; border:2px solid #8b7355; border-radius:8px; overflow:hidden; }' +
+'  .square{ width:100%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; position:relative; }' +
+'  .square img{ width:80%; height:80%; object-fit:contain; }' +
+'  .tip{ color:var(--muted); font-size:13px; margin-top:10px; }' +
+'</style>' +
+'<div class="wrap">' +
+'  <div class="box">' +
+'    <h4>Scacchiera con pezzi ♟️</h4>' +
+'    <p class="tip">Usa il dizionario fornito per posizionare i pezzi sulla scacchiera. Ogni cella ha <code>data-square="coordinate"</code>.</p>' +
+'    <div id="chessboard" class="chessboard">' +
+      Array.from({length:64}).map((_, i) => {
+        const r = Math.floor(i/8);
+        const c = i % 8;
+        const colonne = ['a','b','c','d','e','f','g','h'];
+        const righe = ['8','7','6','5','4','3','2','1'];
+        const square = colonne[c] + righe[r];
+        const isLight = (r + c) % 2 === 0;
+        return '<div class="square" data-square="' + square + '" style="background:' + (isLight?'#f0d9b5':'#b58863') + '"></div>';
+      }).join('') +
+'    </div>' +
+'  </div>' +
+'</div>' +
+'<script>' +
+'  const pezzi = ' + dictString + ';' +
+'  addEventListener("message", (e) => {' +
+'    const send = (data) => parent.postMessage(data, "*");' +
+'    try{' +
+'      const { code, tests } = e.data || {};' +
+'      new Function(code)();' +
+'      const results = [];' +
+'      const assert = (cond, msg) => { if(!cond){ results.push(String(msg||"Test fallito")); throw new Error(String(msg||"Test fallito")); } };' +
+'      new Function("assert", tests)(assert);' +
+'      send({ ok:true, details: [] });' +
+'    }catch(err){' +
+'      send({ ok:false, details:[ String(err && err.message ? err.message : err) ] });' +
+'    }' +
+'  });' +
+'<\/script>' +
+'</html>';
+
+    function loadFixture3(){ $frame3.srcdoc = fixtureHTML3; }
+    loadFixture3();
+
+    // -------------- TESTS per Esercizio 3 --------------
+    const tests3 = `
+      // Verifica che ci siano 32 immagini (i pezzi degli scacchi)
+      const immagini = document.querySelectorAll('.square img');
+      assert(immagini.length === 32, 'Devono esserci esattamente 32 immagini (i pezzi degli scacchi). Trovate: ' + immagini.length);
+      
+      // Verifica che ogni pezzo sia nella cella corretta
+      for (const [square, url] of Object.entries(pezzi)) {
+        const cella = document.querySelector('[data-square="' + square + '"]');
+        assert(cella, 'La cella con coordinata ' + square + ' non esiste.');
+        
+        const img = cella.querySelector('img');
+        assert(img, 'La cella ' + square + ' dovrebbe contenere un elemento img.');
+        assert(img.src === url, 'La cella ' + square + ' dovrebbe avere src: ' + url + ' ma ha: ' + img.src);
+      }
+    `;
+
+    // -------------- RUN / RESET per Esercizio 3 --------------
+    document.getElementById('run-3').addEventListener('click', () => {
+      $status3.className = 'badge muted'; $status3.textContent = 'Esecuzione…';
+      $frame3.contentWindow.postMessage({ code: $code3.value, tests: tests3 }, '*');
+    });
+    document.getElementById('reset-3').addEventListener('click', () => {
+      $code3.value = ''; syncHighlight3();
+      loadFixture3();
+      $status3.className = 'badge muted'; $status3.textContent = 'Ripristinato. Premi Play per rieseguire.';
+    });
+
+    // -------------- ESITO per Esercizio 3 --------------
+    addEventListener('message', (e) => {
+      if (e.source !== $frame3.contentWindow) return;
+      if (e.data && e.data.ok){
+        $status3.className = 'badge ok';
+        $status3.textContent = '✅ Esercizio superato!';
+      } else {
+        $status3.className = 'badge err';
+        const msg = (e.data && e.data.details && e.data.details[0]) || 'Qualcosa non va…';
+        $status3.textContent = '❌ ' + msg;
       }
     });
   </script>

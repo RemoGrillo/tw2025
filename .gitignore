@@ -1,0 +1,20 @@
+# File delle soluzioni (non condividere con studenti)
+soluzioni_esercizi.txt
+
+# File di sistema
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Temporary files
+*.tmp
+*.temp
+*~
