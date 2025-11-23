@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DOM Lab — Giorno 2: Dizionari e Funzioni</title>
+  <style>
+    :root{
+      --bg:#0b1020; --panel:#121833; --ink:#e6ecff; --muted:#9fb0ff;
+      --accent:#6aa7ff; --ok:#2ecc71; --err:#ff6464; --border:#26305b;
+      --code-bg:#0e1430; --code-ghost:#0a0f24; --btn:#1b2560; --btn-hover:#21307a;
+    }
+    *{box-sizing:border-box}
+    body{ margin:0; background:linear-gradient(180deg,var(--bg),#0a0f24 40%,var(--bg));
+      color:var(--ink); font:16px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu}
+    header{ position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.2) blur(6px);
+      background:linear-gradient(90deg,#0b1020cc,#0e1430cc); border-bottom:1px solid var(--border)}
+    header .wrap{margin:auto;padding:16px 20px;display:flex;align-items:center;gap:14px}
+    h1{font-weight:700;font-size:20px;margin:0}
+    main{margin:24px auto;padding:0 20px 80px}
+    .card{ background:linear-gradient(180deg,var(--panel),#0f1737);
+      border:1px solid var(--border); border-radius:16px; padding:20px; margin:18px 0;
+      box-shadow:0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04)}
+    .theory h2{margin:0 0 8px;font-size:20px}
+    .theory .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .theory code{background:#0b1130;border:1px solid var(--border);padding:2px 6px;border-radius:6px}
+    .theory pre{margin:8px 0 0;padding:12px;border-radius:12px;background:#0b1130;border:1px solid var(--border);overflow:auto}
+    .links a{color:var(--accent);text-decoration:none;border-bottom:1px dashed transparent}
+    .links a:hover{border-bottom-color:var(--accent)}
+    .widget{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}
+    @media (max-width:900px){ .widget{grid-template-columns:1fr} }
+
+    /* Editor */
+    .editor-container{ position:relative;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--code-bg)}
+    /* Unified font metrics for both layers */
+    .editor, .editor-ghost{ font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:2;-moz-tab-size:2}
+    .editor-ghost{ pointer-events:none;position:absolute;top:0;right:0;left:0;height:600px;margin:0;padding:16px;
+      white-space:pre;overflow:auto;color:var(--ink);z-index:0}
+    .editor{ position:relative;z-index:1;width:100%;height:600px;
+      background:transparent;color:transparent;caret-color:#fff;border:0;outline:0;resize:none;padding:16px;white-space:pre;overflow:auto}
+    /* Placeholder sovrapposto */
+    .placeholder{ position:absolute;left:16px;top:14px;right:16px;pointer-events:none;
+      color:#9fb0ff; opacity:.7; font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace }
+    .placeholder.hidden{display:none}
+
+    .toolbar{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:10px;background:var(--code-ghost);border-top:1px solid var(--border);position:relative;z-index:2}
+    button{background:var(--btn); color:#fff; border:1px solid #2a3a8a; padding:10px 14px;border-radius:10px; cursor:pointer; font-weight:600; transition:.2s; letter-spacing:.2px}
+    button:hover{background:var(--btn-hover)}
+    .badge{padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    .ok{background:rgba(46,204,113,.18);color:#a5f6c4;border:1px solid rgba(46,204,113,.35)}
+    .err{background:rgba(255,100,100,.15);color:#ffb0b0;border:1px solid rgba(255,100,100,.35)}
+    .muted{color:var(--muted)}
+
+    /* Token colors */
+    .tok-key{color:#93c5ff}
+    .tok-str{color:#ffd479}
+    .tok-num{color:#f8b4ff}
+    .tok-com{color:#8aa2d8}
+    .tok-dom{color:#6ee7b7}
+
+    /* Anteprima */
+    .preview{ border:1px solid var(--border); border-radius:14px; overflow:hidden; background:#0b1130; display:flex; flex-direction:column }
+    .preview header{position:unset;background:linear-gradient(90deg,#0f1737,#0c1230)}
+    .preview h3{font-size:16px;margin:0}
+    .frame{border:0; width:100%; height:600px; background:#fff}
+    .legend{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>DOM Lab — Giorno 2: Esercizio 1</h1>
+      <span class="legend">Dizionari, iterazione su oggetti, creazione elementi DOM</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- TEORIA -->
+    <section class="card theory" aria-labelledby="t1">
+      <h2 id="t1">📚 Teoria: Oggetti e Dizionari</h2>
+      
+      <div style="margin-bottom: 24px;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">📖 Che cos'è un Oggetto (Dizionario)?</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Un <strong>oggetto</strong> in JavaScript è una collezione di coppie <strong>chiave-valore</strong>. 
+          Ogni chiave (una stringa) è associata a un valore (che può essere di qualsiasi tipo: stringa, numero, array, ecc.).
+        </p>
+        <pre style="margin: 12px 0;"><code>const studente = {
+  nome: 'Mario',
+  eta: 20,
+  corso: 'Informatica'
+};
+
+// Accedere ai valori
+console.log(studente.nome);        // 'Mario'
+console.log(studente['eta']);      // 20</code></pre>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Gli oggetti sono perfetti per creare <strong>dizionari</strong> o <strong>mappe</strong> dove ogni chiave identifica univocamente un valore.
+        </p>
+        <p style="margin: 8px 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object">MDN: Object</a>
+        </p>
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">♟️ Esempio: Notazione Algebrica degli Scacchi</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Negli scacchi, ogni cella della scacchiera ha una <strong>coordinata algebrica</strong> (es. 'a1', 'e4', 'h8').
+          I pezzi sono identificati da codici: <code>'wr'</code> = torre bianca, <code>'bn'</code> = cavallo nero, <code>'wp'</code> = pedone bianco, ecc.
+        </p>
+        <pre style="margin: 12px 0;"><code>// Esempio di dizionario per posizionare alcuni pezzi
+const pezziIniziali = {
+  'a1': 'wr',   // torre bianca in a1
+  'b1': 'wn',   // cavallo bianco in b1
+  'e4': 'wp',   // pedone bianco in e4
+  'e8': 'bk'    // re nero in e8
+};</code></pre>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          <strong>Notazione dei pezzi:</strong><br>
+          • Primo carattere = colore: <code>w</code> (white/bianco) o <code>b</code> (black/nero)<br>
+          • Secondo carattere = tipo: <code>r</code> (rook/torre), <code>n</code> (knight/cavallo), <code>b</code> (bishop/alfiere), 
+          <code>q</code> (queen/regina), <code>k</code> (king/re), <code>p</code> (pawn/pedone)
+        </p>
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🔄 Iterare su un Oggetto</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Esistono diversi modi per iterare sulle coppie chiave-valore di un oggetto:
+        </p>
+        
+        <div style="margin-top: 16px;">
+          <strong style="color: var(--muted);">Metodo 1: for...in</strong>
+          <pre style="margin: 8px 0;"><code>const dizionario = { 'a': 1, 'b': 2, 'c': 3 };
+
+for (const chiave in dizionario) {
+  const valore = dizionario[chiave];
+  console.log(chiave, valore);  // 'a' 1, 'b' 2, 'c' 3
+}</code></pre>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <strong style="color: var(--muted);">Metodo 2: Object.keys()</strong>
+          <pre style="margin: 8px 0;"><code>const chiavi = Object.keys(dizionario);  // ['a', 'b', 'c']
+for (let i = 0; i < chiavi.length; i++) {
+  const chiave = chiavi[i];
+  const valore = dizionario[chiave];
+  console.log(chiave, valore);
+}</code></pre>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <strong style="color: var(--muted);">Metodo 3: Object.entries()</strong>
+          <pre style="margin: 8px 0;"><code>for (const [chiave, valore] of Object.entries(dizionario)) {
+  console.log(chiave, valore);
+}</code></pre>
+        </div>
+
+        <p style="margin: 12px 0 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...in">MDN: for...in</a> · 
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys">MDN: Object.keys()</a> · 
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries">MDN: Object.entries()</a>
+        </p>
+      </div>
+
+      <div style="margin-bottom: 24px;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🏗️ Creare e Aggiungere Elementi HTML</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          JavaScript permette di creare nuovi elementi HTML dinamicamente e aggiungerli al DOM:
+        </p>
+        <pre style="margin: 12px 0;"><code>// 1. Creare un nuovo elemento
+const img = document.createElement('img');
+
+// 2. Impostare attributi
+img.src = 'https://esempio.com/immagine.png';
+img.alt = 'Descrizione';
+img.style.width = '80%';
+
+// 3. Selezionare il contenitore
+const container = document.querySelector('.contenitore');
+
+// 4. Aggiungere l'elemento al contenitore
+container.appendChild(img);</code></pre>
+        <p style="margin: 8px 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/API/Document/createElement">MDN: createElement</a> · 
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/API/Node/appendChild">MDN: appendChild</a>
+        </p>
+      </div>
+
+      <div style="margin-bottom: 0;">
+        <h3 style="margin: 0 0 10px; font-size: 18px; color: var(--accent);">🎯 Usare l'ID per Identificare Elementi</h3>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          In questo esercizio, ogni cella della scacchiera ha un <code>id</code> corrispondente alla sua coordinata algebrica:
+        </p>
+        <pre style="margin: 12px 0;"><code>&lt;div class="cella" id="e4"&gt;&lt;/div&gt;
+&lt;div class="cella" id="a1"&gt;&lt;/div&gt;</code></pre>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          Puoi selezionare elementi tramite il loro <code>id</code> usando <code>getElementById</code>:
+        </p>
+        <pre style="margin: 12px 0;"><code>// Selezionare la cella con id="e4"
+const cella = document.getElementById('e4');
+
+// Costruire l'id dinamicamente con variabili
+const coordinata = 'a1';
+const cellaA1 = document.getElementById(coordinata);</code></pre>
+        <p style="margin: 8px 0; line-height: 1.8;">
+          <strong>💡 Vantaggio:</strong> <code>getElementById</code> è più veloce e diretto di <code>querySelector</code> quando lavori con ID univoci.
+        </p>
+        <p style="margin: 8px 0; color: var(--muted); font-size: 14px;">
+          <a class="links" target="_blank" href="https://developer.mozilla.org/en-US/docs/Web/API/Document/getElementById">MDN: getElementById</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ESERCIZIO 1 GIORNO 2 -->
+    <section class="card" style="margin-top: 40px;">
+      <h2 style="margin:0 0 8px">Esercizio 1 — Giorno 2: Posizionamento Pezzi Scacchi ♟️</h2>
+      <p class="muted" style="margin-top:0">
+        <strong>Obiettivo:</strong> Creare un dizionario che mappi le coordinate della scacchiera ai pezzi in notazione algebrica, 
+        poi scrivere una funzione che posiziona i pezzi sulla scacchiera creando dinamicamente elementi <code>&lt;img&gt;</code>.
+      </p>
+      
+      <div style="background: rgba(106, 167, 255, 0.1); border: 1px solid rgba(106, 167, 255, 0.3); border-radius: 8px; padding: 14px; margin: 16px 0;">
+        <p style="margin: 0 0 10px; font-weight: 600; color: var(--accent);">📋 Istruzioni:</p>
+        <ol style="margin: 4px 0; padding-left: 24px; line-height: 1.8;">
+          <li><strong>Crea il dizionario <code>posizioni</code></strong> con tutte le 32 posizioni iniziali dei pezzi degli scacchi.
+            <ul style="margin: 4px 0 8px; padding-left: 20px;">
+              <li>Usa le coordinate algebriche come chiavi (es. <code>'a1'</code>, <code>'e4'</code>)</li>
+              <li>Usa la notazione dei pezzi come valori (es. <code>'wr'</code>, <code>'bn'</code>, <code>'wp'</code>)</li>
+              <li>Ricorda: riga 1 = pezzi bianchi (torri, cavalli, alfieri, regina, re), riga 2 = pedoni bianchi</li>
+              <li>Riga 7 = pedoni neri, riga 8 = pezzi neri</li>
+            </ul>
+          </li>
+          <li><strong>Crea la funzione <code>posizionaPezzi()</code></strong> che:
+            <ul style="margin: 4px 0 8px; padding-left: 20px;">
+              <li>Itera sul dizionario <code>posizioni</code></li>
+              <li>Per ogni coppia coordinata-pezzo:
+                <ul style="padding-left: 20px;">
+                  <li>Seleziona la cella corrispondente usando <code>getElementById</code> con la coordinata</li>
+                  <li>Crea un elemento <code>&lt;img&gt;</code> con <code>createElement</code></li>
+                  <li>Imposta <code>img.src</code> usando l'URL dal dizionario <code>PIECE_URLS</code> (già fornito)</li>
+                  <li>Imposta <code>img.style.width</code> e <code>img.style.height</code> a <code>'80%'</code></li>
+                  <li>Aggiungi l'immagine alla cella con <code>appendChild</code></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li><strong>Chiama la funzione</strong> <code>posizionaPezzi();</code> alla fine del tuo codice</li>
+        </ol>
+      </div>
+
+      <div style="background: rgba(46, 204, 113, 0.1); border: 1px solid rgba(46, 204, 113, 0.3); border-radius: 8px; padding: 12px; margin: 12px 0;">
+        <p style="margin: 0 0 8px; font-weight: 600; color: #a5f6c4;">💡 Suggerimenti:</p>
+        <ul style="margin: 4px 0; padding-left: 20px; font-size: 14px; line-height: 1.8;">
+          <li>La posizione iniziale standard degli scacchi: torri agli angoli (a1, h1, a8, h8), cavalli accanto (b1, g1, b8, g8), ecc.</li>
+          <li>Usa <code>for...in</code> o <code>Object.entries()</code> per iterare sul dizionario</li>
+          <li>Usa <code>getElementById(coordinata)</code> per selezionare la cella - è più diretto e veloce!</li>
+          <li>Il dizionario <code>PIECE_URLS</code> converte i codici (es. 'wr') negli URL delle immagini</li>
+        </ul>
+      </div>
+
+      <div class="widget" id="ex1">
+        <!-- EDITOR -->
+        <div class="editor-container">
+          <div id="ph-1" class="placeholder">Scrivi qui il tuo codice… (poi premi ▶︎ Play)</div>
+          <pre class="editor-ghost" id="hl-1" aria-hidden="true"></pre>
+          <textarea id="code-1" class="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+          <div class="toolbar">
+            <div id="status-1" class="badge muted">In attesa di esecuzione…</div>
+            <button id="run-1" title="Esegui (Play)">▶︎ Play</button>
+            <button id="reset-1" title="Ripristina">↺ Reset</button>
+          </div>
+        </div>
+
+        <!-- ANTEPRIMA / FIXTURE -->
+        <div class="preview">
+          <header class="wrap" style="padding:12px 14px;border-bottom:1px solid var(--border)">
+            <h3>Anteprima in sandbox</h3>
+          </header>
+          <iframe id="frame-1" class="frame" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // --------------------------
+    // Evidenziatore "safe" (single-pass): tokenizza il testo GREZZO e genera HTML una sola volta
+    // --------------------------
+    const KEYWORDS = new Set('const let var function if else for while return class new try catch finally throw switch case break continue of in'.split(' '));
+    const DOMAPI   = new Set('document querySelector querySelectorAll getElementById classList style backgroundColor textContent createElement appendChild'.split(' '));
+    const TOK_RE = /\/\*[\s\S]*?\*\/|\/\/.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b/g;
+
+    const $code = document.getElementById('code-1');
+    const $hl   = document.getElementById('hl-1');
+    const $ph   = document.getElementById('ph-1');
+
+    function escHTML(s){return s.replace(/[&<>]/g,m=>({ "&":"&amp;","<":"&lt;",">":"&gt;"}[m]))}
+    function classify(tok){
+      if (tok.startsWith('/*') || tok.startsWith('//')) return 'tok-com';
+      const ch = tok[0];
+      if (ch === '"' || ch === "'" || ch === '`') return 'tok-str';
+      if (/^\d/.test(tok)) return 'tok-num';
+      if (KEYWORDS.has(tok)) return 'tok-key';
+      if (DOMAPI.has(tok)) return 'tok-dom';
+      return null;
+    }
+    function highlightRaw(src){
+      let out = '', last = 0;
+      for (const m of src.matchAll(TOK_RE)){
+        const i = m.index, tok = m[0];
+        out += escHTML(src.slice(last, i));
+        const cls = classify(tok);
+        out += cls ? ('<span class="'+cls+'">'+escHTML(tok)+'</span>') : escHTML(tok);
+        last = i + tok.length;
+      }
+      out += escHTML(src.slice(last));
+      return out;
+    }
+    function syncHighlight(){
+      const v = $code.value;
+      $hl.innerHTML = v ? highlightRaw(v) : '';
+      $ph.classList.toggle('hidden', v.length > 0);
+      // mantieni lo scroll sincronizzato
+      $hl.scrollTop = $code.scrollTop; $hl.scrollLeft = $code.scrollLeft;
+    }
+    $code.addEventListener('input', syncHighlight);
+    $code.addEventListener('scroll', () => { $hl.scrollTop = $code.scrollTop; $hl.scrollLeft = $code.scrollLeft; });
+    syncHighlight(); // parte vuoto con placeholder
+
+    // --------------------------
+    // Iframe fixture + runner
+    // --------------------------
+    const $frame  = document.getElementById('frame-1');
+    const $status = document.getElementById('status-1');
+
+    // Dizionario di riferimento per i test (le 32 posizioni iniziali)
+    const PIECES_REF = {
+      'a1': 'wr', 'b1': 'wn', 'c1': 'wb', 'd1': 'wq', 'e1': 'wk', 'f1': 'wb', 'g1': 'wn', 'h1': 'wr',
+      'a2': 'wp', 'b2': 'wp', 'c2': 'wp', 'd2': 'wp', 'e2': 'wp', 'f2': 'wp', 'g2': 'wp', 'h2': 'wp',
+      'a7': 'bp', 'b7': 'bp', 'c7': 'bp', 'd7': 'bp', 'e7': 'bp', 'f7': 'bp', 'g7': 'bp', 'h7': 'bp',
+      'a8': 'br', 'b8': 'bn', 'c8': 'bb', 'd8': 'bq', 'e8': 'bk', 'f8': 'bb', 'g8': 'bn', 'h8': 'br'
+    };
+
+    const fixtureHTML = `<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fixture — Esercizio 1 Giorno 2</title>
+<style>
+  :root{ --ink:#1b2540; --muted:#51607d; --accent:#0a84ff; --box:#f4f6ff; --line:#e3e8ff; }
+  body{ margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto; color:var(--ink); background:#ffffff }
+  .wrap{ max-width:800px; margin:20px auto; padding:0 16px }
+  .box{ border:2px solid var(--line); border-radius:14px; padding:16px; background:var(--box);
+        box-shadow:0 1px 0 #fff inset, 0 2px 12px rgba(10,20,60,.05) }
+  h4{margin:0 0 10px;font-size:16px}
+  .chessboard{ display:grid; grid-template-columns:repeat(8,1fr); gap:0; border:2px solid #8b7355; 
+               border-radius:8px; overflow:hidden; width:100%; max-width:600px; margin:0 auto; }
+  .square{ width:100%; aspect-ratio:1; display:flex; align-items:center; justify-content:center; 
+           position:relative; }
+  .square img{ width:80%; height:80%; object-fit:contain; }
+  .tip{ color:var(--muted); font-size:13px; margin-top:10px; }
+</style>
+<div class="wrap">
+  <div class="box">
+    <h4>Scacchiera con pezzi ♟️</h4>
+    <p class="tip">Posiziona i pezzi sulla scacchiera usando il dizionario e la funzione.</p>
+    <div id="chessboard" class="chessboard">
+      ${Array.from({length:64}).map((_, i) => {
+        const r = Math.floor(i/8);
+        const c = i % 8;
+        const colonne = ['a','b','c','d','e','f','g','h'];
+        const righe = ['8','7','6','5','4','3','2','1'];
+        const square = colonne[c] + righe[r];
+        const isLight = (r + c) % 2 === 0;
+        return '<div class="square" id="' + square + '" style="background:' + (isLight?'#f0d9b5':'#b58863') + '"></div>';
+      }).join('')}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Dizionario degli URL delle immagini (fornito agli studenti)
+  const PIECE_URLS = {
+    'wr': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wr.png?raw=true',
+    'wn': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wn.png?raw=true',
+    'wb': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wb.png?raw=true',
+    'wq': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wq.png?raw=true',
+    'wk': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wk.png?raw=true',
+    'wp': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wp.png?raw=true',
+    'br': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/br.png?raw=true',
+    'bn': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bn.png?raw=true',
+    'bb': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bb.png?raw=true',
+    'bq': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bq.png?raw=true',
+    'bk': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bk.png?raw=true',
+    'bp': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bp.png?raw=true'
+  };
+
+  addEventListener('message', (e) => {
+    const send = (data) => parent.postMessage(data, '*');
+    try{
+      const { code, tests } = e.data || {};
+      new Function(code)(); // esegui codice studente nella sandbox
+      const results = [];
+      const assert = (cond, msg) => { if(!cond){ results.push(String(msg||'Test fallito')); throw new Error(String(msg||'Test fallito')); } };
+      new Function('assert', tests)(assert); // esegui test prof
+      send({ ok:true, details: [] });
+    }catch(err){
+      send({ ok:false, details:[ String(err && err.message ? err.message : err) ] });
+    }
+  });
+<\/script>
+</html>`;
+
+    function loadFixture(){ $frame.srcdoc = fixtureHTML; }
+    loadFixture();
+
+    // -------------- TESTS --------------
+    const tests = `
+      // Verifica che ci siano esattamente 32 immagini (i pezzi degli scacchi)
+      const immagini = document.querySelectorAll('.square img');
+      assert(immagini.length === 32, 'Devono esserci esattamente 32 immagini (i pezzi degli scacchi). Trovate: ' + immagini.length);
+      
+      // Dizionario di riferimento
+      const pezziRef = ${JSON.stringify(PIECES_REF)};
+      
+      // Dizionario degli URL (stesso del fixture)
+      const urlsRef = {
+        'wr': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wr.png?raw=true',
+        'wn': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wn.png?raw=true',
+        'wb': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wb.png?raw=true',
+        'wq': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wq.png?raw=true',
+        'wk': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wk.png?raw=true',
+        'wp': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wp.png?raw=true',
+        'br': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/br.png?raw=true',
+        'bn': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bn.png?raw=true',
+        'bb': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bb.png?raw=true',
+        'bq': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bq.png?raw=true',
+        'bk': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bk.png?raw=true',
+        'bp': 'https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/bp.png?raw=true'
+      };
+      
+      // Verifica che ogni pezzo sia nella cella corretta
+      for (const [square, piece] of Object.entries(pezziRef)) {
+        const cella = document.getElementById(square);
+        assert(cella, 'La cella con id ' + square + ' non esiste.');
+        
+        const img = cella.querySelector('img');
+        assert(img, 'La cella ' + square + ' dovrebbe contenere un elemento img per il pezzo ' + piece + '.');
+        
+        const expectedUrl = urlsRef[piece];
+        assert(img.src === expectedUrl, 'La cella ' + square + ' dovrebbe avere il pezzo ' + piece + ' con URL: ' + expectedUrl + ', ma ha: ' + img.src);
+      }
+      
+      // Verifica che le celle vuote non abbiano immagini
+      const celleVuote = ['a3', 'b3', 'c3', 'd3', 'e3', 'f3', 'g3', 'h3',
+                          'a4', 'b4', 'c4', 'd4', 'e4', 'f4', 'g4', 'h4',
+                          'a5', 'b5', 'c5', 'd5', 'e5', 'f5', 'g5', 'h5',
+                          'a6', 'b6', 'c6', 'd6', 'e6', 'f6', 'g6', 'h6'];
+      for (const square of celleVuote) {
+        const cella = document.getElementById(square);
+        const img = cella.querySelector('img');
+        assert(!img, 'La cella vuota ' + square + ' non dovrebbe contenere immagini.');
+      }
+    `;
+
+    // -------------- RUN / RESET --------------
+    document.getElementById('run-1').addEventListener('click', () => {
+      $status.className = 'badge muted'; $status.textContent = 'Esecuzione…';
+      $frame.contentWindow.postMessage({ code: $code.value, tests }, '*');
+    });
+    document.getElementById('reset-1').addEventListener('click', () => {
+      $code.value = ''; syncHighlight();
+      loadFixture();
+      $status.className = 'badge muted'; $status.textContent = 'Ripristinato. Premi Play per rieseguire.';
+    });
+
+    // -------------- ESITO --------------
+    addEventListener('message', (e) => {
+      if (e.source !== $frame.contentWindow) return;
+      if (e.data && e.data.ok){
+        $status.className = 'badge ok';
+        $status.textContent = '✅ Esercizio superato!';
+      } else {
+        $status.className = 'badge err';
+        const msg = (e.data && e.data.details && e.data.details[0]) || 'Qualcosa non va…';
+        $status.textContent = '❌ ' + msg;
+      }
+    });
+
+    // ========================================
+    // Sync toolbar height to --tb CSS variable
+    // ========================================
+    (function syncToolbarHeight() {
+      function update() {
+        document.querySelectorAll('.editor-container').forEach(container => {
+          const tb = container.querySelector('.toolbar');
+          if (tb) container.style.setProperty('--tb', `${tb.offsetHeight}px`);
+        });
+      }
+      update();
+      addEventListener('resize', update);
+    })();
+  </script>
+</body>
+</html>
