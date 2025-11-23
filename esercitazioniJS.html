@@ -15,9 +15,9 @@
       color:var(--ink); font:16px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu}
     header{ position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.2) blur(6px);
       background:linear-gradient(90deg,#0b1020cc,#0e1430cc); border-bottom:1px solid var(--border)}
-    header .wrap{max-width:1200px;margin:auto;padding:16px 20px;display:flex;align-items:center;gap:14px}
+    header .wrap{margin:auto;padding:16px 20px;display:flex;align-items:center;gap:14px}
     h1{font-weight:700;font-size:20px;margin:0}
-    main{max-width:1200px;margin:24px auto;padding:0 20px 80px}
+    main{margin:24px auto;padding:0 20px 80px}
     .card{ background:linear-gradient(180deg,var(--panel),#0f1737);
       border:1px solid var(--border); border-radius:16px; padding:20px; margin:18px 0;
       box-shadow:0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04)}
@@ -31,18 +31,19 @@
     @media (max-width:900px){ .widget{grid-template-columns:1fr} }
 
     /* Editor */
-    .editor-wrap{ position:relative;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--code-bg)}
-    .editor-ghost{ pointer-events:none;position:absolute;inset:0;margin:0;padding:16px 16px 48px 16px;
-      white-space:pre;overflow:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;color:var(--ink)}
-    .editor{ position:relative;width:100%;height:600px;
-      background:transparent; color:transparent; caret-color:#fff; border:0; outline:0; padding:16px 16px 48px 16px;
-      font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace; overflow:auto }
+    .editor-container{ position:relative;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--code-bg)}
+    /* Unified font metrics for both layers */
+    .editor, .editor-ghost{ font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-variant-ligatures:none;letter-spacing:0;tab-size:2;-moz-tab-size:2}
+    .editor-ghost{ pointer-events:none;position:absolute;top:0;right:0;left:0;height:600px;margin:0;padding:16px;
+      white-space:pre;overflow:auto;color:var(--ink);z-index:0}
+    .editor{ position:relative;z-index:1;width:100%;height:600px;
+      background:transparent;color:transparent;caret-color:#fff;border:0;outline:0;resize:none;padding:16px;white-space:pre;overflow:auto}
     /* Placeholder sovrapposto */
     .placeholder{ position:absolute;left:16px;top:14px;right:16px;pointer-events:none;
       color:#9fb0ff; opacity:.7; font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,Menlo,monospace }
     .placeholder.hidden{display:none}
 
-    .toolbar{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:10px;background:var(--code-ghost);border-top:1px solid var(--border)}
+    .toolbar{display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:10px;background:var(--code-ghost);border-top:1px solid var(--border);position:relative;z-index:2}
     button{background:var(--btn); color:#fff; border:1px solid #2a3a8a; padding:10px 14px;border-radius:10px; cursor:pointer; font-weight:600; transition:.2s; letter-spacing:.2px}
     button:hover{background:var(--btn-hover)}
     .badge{padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700}
@@ -158,10 +159,10 @@ element.textContent = `${lettera}${numero}`;  // "a8"</code></pre>
 
       <div class="widget" id="ex1">
         <!-- EDITOR -->
-        <div class="editor-wrap">
+        <div class="editor-container">
           <div id="ph-1" class="placeholder">Scrivi qui il tuo codice… (poi premi ▶︎ Play)</div>
           <pre class="editor-ghost" id="hl-1" aria-hidden="true"></pre>
-          <textarea id="code-1" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+          <textarea id="code-1" class="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
           <div class="toolbar">
             <div id="status-1" class="badge muted">In attesa di esecuzione…</div>
             <button id="run-1" title="Esegui (Play)">▶︎ Play</button>
@@ -247,10 +248,10 @@ for (let i = 0; i &lt; boxes.length; i++) {
 
       <div class="widget" id="ex2">
         <!-- EDITOR -->
-        <div class="editor-wrap">
+        <div class="editor-container">
           <div id="ph-2" class="placeholder">Scrivi qui il tuo codice… (poi premi ▶︎ Play)</div>
           <pre class="editor-ghost" id="hl-2" aria-hidden="true"></pre>
-          <textarea id="code-2" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+          <textarea id="code-2" class="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
           <div class="toolbar">
             <div id="status-2" class="badge muted">In attesa di esecuzione…</div>
             <button id="run-2" title="Esegui (Play)">▶︎ Play</button>
@@ -402,10 +403,10 @@ for (const id in dati) {
 
       <div class="widget" id="ex3">
         <!-- EDITOR -->
-        <div class="editor-wrap">
+        <div class="editor-container">
           <div id="ph-3" class="placeholder">Scrivi qui il tuo codice… (poi premi ▶︎ Play)</div>
           <pre class="editor-ghost" id="hl-3" aria-hidden="true"></pre>
-          <textarea id="code-3" class="editor" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+          <textarea id="code-3" class="editor" wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
           <div class="toolbar">
             <div id="status-3" class="badge muted">In attesa di esecuzione…</div>
             <button id="run-3" title="Esegui (Play)">▶︎ Play</button>
@@ -850,6 +851,20 @@ for (const id in dati) {
         $status3.textContent = '❌ ' + msg;
       }
     });
+
+    // ========================================
+    // Sync toolbar height to --tb CSS variable
+    // ========================================
+    (function syncToolbarHeight() {
+      function update() {
+        document.querySelectorAll('.editor-container').forEach(container => {
+          const tb = container.querySelector('.toolbar');
+          if (tb) container.style.setProperty('--tb', `${tb.offsetHeight}px`);
+        });
+      }
+      update();
+      addEventListener('resize', update);
+    })();
   </script>
 </body>
 </html>
