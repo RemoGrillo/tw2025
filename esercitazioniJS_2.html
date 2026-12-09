@@ -757,6 +757,41 @@ details.hint > summary .n{display:grid; place-items:center; width:1.6rem; height
 .mini3 > div:hover{filter:brightness(1.07)}
 .mini3 img{width:80%; height:80%; object-fit:contain; pointer-events:none}
 </style>
+<style>
+/* ---------- Giorno 2 · slide "Due dizionari in fila" ---------- */
+.lk-grid{position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,.75fr); column-gap:clamp(2.6rem,6vw,5.5rem); row-gap:1.2rem; align-items:center}
+.lk .obj-name{padding:.6rem .95rem}
+.lk .obj-row{font-size:.95rem; padding:.27rem .95rem; gap:.3rem 1rem}
+.lk .obj-row.head{padding:.38rem .95rem}
+button.obj-row{width:100%; margin:0; border:0; border-top:1px dashed var(--line); background:transparent; color:inherit; text-align:left; font-family:var(--mono); cursor:pointer}
+button.obj-row:hover{background:var(--surface-2)}
+button.obj-row:focus-visible{outline:3px solid rgba(47,91,234,.35); outline-offset:-3px}
+.lk .lk-r.on{background:var(--js-soft); box-shadow:inset 5px 0 0 var(--js)}
+.lk-r2.on{background:var(--ok-soft); box-shadow:inset 5px 0 0 var(--ok)}
+.lk-r2 .v{display:flex; align-items:center; gap:.55rem; min-width:0}
+.lk-r2 img{width:1.75rem; height:1.75rem; flex:none; object-fit:contain}
+.lk-more{color:var(--faint); font:italic 600 .8rem/1.3 var(--font) !important}
+.lk-out{display:grid; justify-items:center; gap:.6rem; text-align:center}
+.lk-sq{position:relative; width:min(100%, 9.5rem); aspect-ratio:1; display:grid; place-items:center; border-radius:.6rem; border:3px solid #8b6b45; background:#f0d9b5; box-shadow:var(--shadow)}
+.lk-sq.d{background:#b58863}
+.lk-sq img{width:82%; height:82%; object-fit:contain}
+.lk-coord{position:absolute; top:.35rem; left:.5rem; font:800 .85rem/1 var(--mono); color:#7a5a36}
+.lk-sq.d .lk-coord{color:#fff8ec}
+.lk-name{font-weight:800}
+.lk-out small{color:var(--muted); font-size:.8rem}
+.lk-svg{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; color:var(--accent)}
+.lk-path{fill:none; stroke:currentColor; stroke-width:3; stroke-linecap:round; stroke-dasharray:7 7; animation:lkflow 1s linear infinite}
+.lk-badge{fill:currentColor}
+.lk-bt{fill:#fff; font:800 13px/1 var(--font); text-anchor:middle; dominant-baseline:central}
+@keyframes lkflow{to{stroke-dashoffset:-14}}
+.lk-formula{margin-top:.9rem; display:grid; gap:.35rem; padding:.8rem 1.1rem; background:var(--code-bg); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow-sm); font:600 clamp(.9rem,1.7vw,1.08rem)/1.5 var(--mono)}
+.lk-formula > div{display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .55rem}
+.lk-n{display:grid; place-items:center; width:1.5rem; height:1.5rem; border-radius:50%; background:var(--accent); color:#fff; font:800 .78rem/1 var(--font); flex:none}
+.lk-formula .dim{color:var(--faint)}
+.lk-formula .res{background:var(--js-soft); border-radius:.3em; padding:0 .25em}
+.lk-why{margin:.6rem 0 0; color:var(--ink-2); font-size:.95rem}
+@media (max-width:900px){ .lk-grid{grid-template-columns:minmax(0,1fr)} .lk-svg{display:none} }
+</style>
 </head>
 <body data-lab="tw2025-g2" data-brand="Giorno 2">
 <main class="deck" id="deck">
@@ -899,21 +934,9 @@ console.log(Object.entries(diz));
     <header class="sh">
       <span class="eyebrow">Dizionari <b>·</b> lookup table</span>
       <h2>Due dizionari in fila: <mark>casa → pezzo → immagine</mark></h2>
-      <p class="lead">Il primo dice <b>cosa</b> c'è in una casa, il secondo (già pronto: <code class="js">PIECE_URLS</code>) dice <b>dove</b> trovare l'immagine.</p>
+      <p class="lead"><code class="js">posizioni</code> dice <b>cosa</b> c'è in ogni casa, <code class="js">PIECE_URLS</code> (già pronto) dice <b>dove</b> trovare la sua immagine. Tocca una casa e segui il percorso.</p>
     </header>
-    <div class="lookup" style="gap:1rem .2rem">
-      <span class="keychip">'e1'</span>
-      <span class="arrow"><small>posizioni['e1']</small></span>
-      <span class="keychip" style="color:var(--fond)">'wk'</span>
-      <span class="arrow"><small>PIECE_URLS['wk']</small></span>
-      <span class="valchip"><img src="https://github.com/GiorgioMegrelli/chess.com-boards-and-pieces/blob/master/pieces/bases/wk.png?raw=true" alt="re bianco" loading="lazy">…/wk.png</span>
-    </div>
-    <div class="cols" style="margin-top:1.4rem">
-      <pre data-file="lookup.js" data-size="lg"><code>const coord = 'e1';
-const pezzo = posizioni[coord];     // 'wk'
-const url   = PIECE_URLS[pezzo];    // l'URL del re bianco</code></pre>
-      <div class="callout info"><span class="ic">💡</span><p>Separare i <b>dati</b> (dove sta ogni pezzo) dalle <b>risorse</b> (gli URL delle immagini): se cambi le immagini, il dizionario delle posizioni resta uguale.</p></div>
-    </div>
+    <div class="lk" data-widget="lookup2" aria-label="Esempio interattivo: da una casa al codice del pezzo all'immagine"></div>
   </div>
 </section>
 
@@ -2903,6 +2926,80 @@ el.remove();                  // lo toglie</code></pre></div>
       });
     }
   });
+
+  /* ---- slide "Due dizionari in fila": una fetta dei dati veri e il percorso evidenziato ---- */
+  (function () {
+    var el = document.querySelector('[data-widget="lookup2"]');
+    if (!el) return;
+    var hl = LAB.hlJS;
+    var CASE = ['a1', 'b1', 'd1', 'e1', 'h1', 'e2', 'e7', 'e8'];   // una fetta di posizioni (a1 e h1: stesso pezzo!)
+    var CODICI = ['wp', 'wr', 'wn', 'wq', 'wk', 'bp', 'bk'];         // una fetta di PIECE_URLS, nel suo ordine
+    function q(s) { return "'" + s + "'"; }
+    el.innerHTML =
+      '<div class="lk-grid">' +
+        '<div class="obj ex lk-t1"><div class="obj-name">posizioni <small>lo scrivi tu</small></div>' +
+          '<div class="obj-row head"><span>casa</span><span>pezzo</span></div>' +
+          CASE.map(function (sq) {
+            return '<button type="button" class="obj-row lk-r" data-sq="' + sq + '" aria-pressed="false"><span class="k t-str">' + q(sq) + '</span><span class="v t-str">' + q(C.START[sq]) + '</span></button>';
+          }).join('') +
+          '<div class="obj-row lk-more"><span>… altre ' + (32 - CASE.length) + ' case</span></div></div>' +
+        '<div class="obj lk-t2"><div class="obj-name">PIECE_URLS <small>già pronto</small></div>' +
+          '<div class="obj-row head"><span>pezzo</span><span>immagine (URL)</span></div>' +
+          CODICI.map(function (c) {
+            return '<div class="obj-row lk-r2" data-code="' + c + '"><span class="k t-str">' + q(c) + '</span><span class="v"><img src="' + URLS[c] + '" alt="" loading="lazy"><span class="t-str">\'…/' + c + '.png\'</span></span></div>';
+          }).join('') +
+          '<div class="obj-row lk-more"><span>… altri ' + (12 - CODICI.length) + ' pezzi</span></div></div>' +
+        '<div class="lk-out"><div class="lk-sq"><span class="lk-coord"></span><img alt=""></div><div class="lk-name"></div><small>sulla scacchiera</small></div>' +
+        '<svg class="lk-svg" aria-hidden="true"></svg>' +
+      '</div>' +
+      '<div class="lk-formula" aria-live="polite"></div>' +
+      '<p class="lk-why">💡 Perché due dizionari? Lo stesso pezzo sta in più case (guarda <b>a1</b> e <b>h1</b>): il suo URL lo scrivi una volta sola, in <code class="js">PIECE_URLS</code>.</p>';
+    el.querySelectorAll('code.js').forEach(function (c) { c.innerHTML = hl(c.textContent); });
+    var grid = el.querySelector('.lk-grid'), svg = el.querySelector('.lk-svg'), sqEl = el.querySelector('.lk-sq');
+    var rows1 = Array.prototype.slice.call(el.querySelectorAll('.lk-r')), rows2 = Array.prototype.slice.call(el.querySelectorAll('.lk-r2'));
+
+    function curve(A, B, n) {
+      var dx = Math.max(24, (B[0] - A[0]) / 2);
+      var d = 'M' + A[0] + ' ' + A[1] + ' C' + (A[0] + dx) + ' ' + A[1] + ' ' + (B[0] - dx) + ' ' + B[1] + ' ' + (B[0] - 3) + ' ' + B[1];
+      var mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2;
+      return '<path class="lk-path" d="' + d + '" marker-end="url(#lk-ah)"/>' +
+        '<circle class="lk-badge" cx="' + mx + '" cy="' + my + '" r="13"/><text class="lk-bt" x="' + mx + '" y="' + my + '">' + n + '</text>';
+    }
+    function draw() {
+      var a = el.querySelector('.lk-r.on'), b = el.querySelector('.lk-r2.on');
+      if (!a || !b) return;
+      var G = grid.getBoundingClientRect(), ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(), ro = sqEl.getBoundingClientRect();
+      if (rb.left < ra.right + 8) { svg.innerHTML = ''; return; } // colonne impilate (schermo stretto)
+      var y1 = ra.top + ra.height / 2 - G.top, y2 = rb.top + rb.height / 2 - G.top, y3 = ro.top + ro.height / 2 - G.top;
+      svg.setAttribute('viewBox', '0 0 ' + G.width + ' ' + G.height);
+      svg.innerHTML = '<defs><marker id="lk-ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>' +
+        curve([ra.right - G.left + 2, y1], [rb.left - G.left - 2, y2], 1) +
+        curve([rb.right - G.left + 2, y2], [ro.left - G.left - 4, y3], 2);
+    }
+    function select(sq) {
+      var code = C.START[sq], col = C.COLS.indexOf(sq.charAt(0)), row = 8 - (+sq.charAt(1));
+      rows1.forEach(function (r) { var on = r.dataset.sq === sq; r.classList.toggle('on', on); r.setAttribute('aria-pressed', on); });
+      rows2.forEach(function (r) { r.classList.toggle('on', r.dataset.code === code); });
+      sqEl.classList.toggle('d', (row + col) % 2 === 1);
+      sqEl.querySelector('.lk-coord').textContent = sq;
+      var img = sqEl.querySelector('img'); img.src = URLS[code]; img.alt = NOMI[code];
+      el.querySelector('.lk-name').textContent = sq + ' → ' + NOMI[code];
+      el.querySelector('.lk-formula').innerHTML =
+        '<div><span class="lk-n">1</span><span>' + hl('posizioni[' + q(sq) + ']') + '</span><span class="dim">→</span><span class="res">' + hl(q(code)) + '</span></div>' +
+        '<div><span class="lk-n">2</span><span>' + hl('PIECE_URLS[' + q(code) + ']') + '</span><span class="dim">→</span><span class="res">' + hl(q('…/' + code + '.png?raw=true')) + '</span></div>';
+      draw();
+    }
+    grid.addEventListener('click', function (e) { var r = e.target.closest('.lk-r'); if (r) select(r.dataset.sq); });
+    grid.addEventListener('pointerover', function (e) {
+      var r = e.target.closest('.lk-r');
+      if (r && e.pointerType === 'mouse' && !r.classList.contains('on')) select(r.dataset.sq);
+    });
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(grid);
+    window.addEventListener('resize', draw);
+    document.addEventListener('slide:enter', function (e) { if (e.target.contains(el)) draw(); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    select('e1');
+  })();
 
   LAB.start();
 })();
